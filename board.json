@@ -1,0 +1,5 @@
+{
+  "title": "Study board",
+  "courses": ["Web", "Mobile", "Testing"],
+  "people": ["Loc", "An", "Binh"]
+}

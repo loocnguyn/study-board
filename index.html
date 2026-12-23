@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study board</title>
+<meta name="description" content="Team tasks by course">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='none' stroke='%231f7a5c' stroke-width='2.5'/></svg>">
+<style>
+:root { --bg: #fff; --ink: #1b1d1c; --soft: #666c69; --line: #e4e7e5; --fill: #f3f5f4; --main: #1f7a5c; --on: #fff; --late: #b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #151716; --ink: #eceeed; --soft: #9da4a0; --line: #2c302e; --fill: #202322; --main: #6cc7a5; --on: #10201a; --late: #ff9a90; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right)) 64px max(16px, env(safe-area-inset-left)); }
+header { display: flex; align-items: center; gap: 12px; padding: 20px 0 12px; }
+h1 { flex: 1; min-width: 0; margin: 0; font-size: 22px; line-height: 1.2; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+.go { min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--main); color: var(--on); font-weight: 600; }
+.bar { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+nav button { flex: none; min-height: 48px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--soft); }
+nav button[aria-pressed=true] { border-color: var(--main); color: var(--ink); font-weight: 600; }
+nav small { margin-left: 6px; color: var(--soft); font-weight: 400; }
+.who { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; color: var(--soft); font-size: 14px; }
+.who select { min-height: 44px; max-width: 60%; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font-size: 16px; }
+h2 { margin: 24px 0 4px; font-size: 15px; font-weight: 600; }
+h2.late { color: var(--late); }
+ul { margin: 0; padding: 0; list-style: none; }
+li { display: flex; align-items: flex-start; border-bottom: 1px solid var(--line); }
+.tick { flex: none; display: grid; place-items: center; width: 44px; height: 48px; margin-left: -12px; }
+.tick::before { content: ""; width: 20px; height: 20px; border: 2px solid var(--soft); border-radius: 50%; }
+.tick:hover::before { border-color: var(--main); background: var(--fill); }
+.done .tick::before { border-color: var(--main); background: var(--main); }
+.text { flex: 1; min-width: 0; padding: 12px 0; overflow-wrap: anywhere; }
+.done .text b { color: var(--soft); text-decoration: line-through; }
+.text b { display: block; font-weight: 500; }
+.text small { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--soft); font-size: 14px; }
+.text a { color: inherit; }
+time { flex: none; padding: 12px 0 12px 12px; color: var(--soft); font-size: 14px; line-height: 23px; }
+time.late { color: var(--late); font-weight: 600; }
+.empty { padding: 40px 0; color: var(--soft); }
+details { margin-top: 28px; }
+summary { min-height: 44px; line-height: 44px; color: var(--soft); cursor: pointer; }
+dialog { width: min(440px, 100%); padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog h2 { margin: 0 0 12px; font-size: 18px; }
+label { display: block; margin-bottom: 12px; color: var(--soft); font-size: 14px; }
+label input, label select { display: block; width: 100%; min-width: 0; height: 46px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--fill); color: var(--ink); font-size: 16px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.end { display: flex; justify-content: flex-end; gap: 8px; }
+.end [type=button] { min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--soft); }
+.note { margin: 0 0 14px; color: var(--soft); font-size: 14px; }
+@media (max-width: 560px) { dialog { max-width: none; margin: auto 0 0; border-width: 1px 0 0; border-radius: 16px 16px 0 0; padding-bottom: max(20px, env(safe-area-inset-bottom)); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Study board</h1><button class="go" id="add" disabled>Add</button></header>
+  <div class="bar"><nav aria-label="Courses"></nav></div>
+  <div class="who"><span id="sum" role="status"></span><select id="who" aria-label="Show tasks of"></select></div>
+  <main><p class="empty">Loading tasks</p></main>
+</div>
+<dialog aria-labelledby="new">
+  <form>
+    <h2 id="new">New task</h2>
+    <label>What <input name="title" required maxlength="200" autocomplete="off"></label>
+    <div class="two">
+      <label>Course <select name="course"></select></label>
+      <label>Who <select name="who"></select></label>
+      <label>Due <input name="due" type="date"></label>
+      <label>Repository <input name="repo" list="repos" placeholder="owner/name" pattern="[\w.\-]+/[\w.\-]+" title="owner/name" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <datalist id="repos"></datalist>
+    <p class="note">GitHub opens with this filled in. Press Create there. The task shows up here in about a minute.</p>
+    <div class="end"><button type="button" id="cancel">Cancel</button><button class="go">Continue</button></div>
+  </form>
+</dialog>
+<script>
+const $ = (q) => document.querySelector(q);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const keep = (k, v) => { try { return v === undefined ? localStorage.getItem(k) ?? "" : localStorage.setItem(k, v); } catch { return ""; } };
+const day = (shift = 0) => { const d = new Date(); d.setDate(d.getDate() + shift); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const OTHER = "Other";
+let board, read = 0, course = decodeURIComponent(location.hash.slice(1)), who = keep("study-board-who");
+
+function when(due) {
+  if (due === day()) return "Today";
+  if (due === day(1)) return "Tomorrow";
+  const d = new Date(`${due}T00:00`), year = d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" };
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...year });
+}
+function row(t) {
+  const url = `https://github.com/${board.repo}/issues/${t.id}`, late = !t.done && t.due && t.due < day();
+  const small = el("small");
+  small.append(el("span", { textContent: t.who || "Nobody yet" }));
+  if (t.repo) small.append(el("a", { href: `https://github.com/${t.repo}`, textContent: t.repo.split("/")[1], title: t.repo }));
+  const li = el("li", { className: t.done ? "done" : "" },
+    el("a", { className: "tick", href: url, target: "_blank", rel: "noopener", ariaLabel: `${t.done ? "Open" : "Finish"} on GitHub: ${t.title}` }),
+    el("div", { className: "text" }, el("b", { textContent: t.title }), small));
+  if (t.due && !t.done) li.append(el("time", { dateTime: t.due, className: late ? "late" : "", textContent: when(t.due) }));
+  return li;
+}
+function group(name, tasks, late) { return tasks.length ? [el("h2", { textContent: name, className: late ? "late" : "" }), el("ul", {}, ...tasks.map(row))] : []; }
+function draw() {
+  const place = (t) => board.courses.includes(t.course) ? t.course : OTHER;
+  const mine = board.tasks.filter((t) => !who || t.who === who), open = mine.filter((t) => !t.done).sort((a, b) => (a.due || "9").localeCompare(b.due || "9") || a.id - b.id);
+  const all = [...board.courses, ...(board.tasks.some((t) => place(t) === OTHER) ? [OTHER] : [])];
+  if (!all.includes(course)) course = "";
+  $("nav").replaceChildren(...["", ...all].map((c) => {
+    const b = el("button", { ariaPressed: String(c === course), onclick: () => { course = c; history.replaceState(null, "", c ? `#${encodeURIComponent(c)}` : location.pathname); draw(); } }, c || "All", el("small", { textContent: open.filter((t) => !c || place(t) === c).length }));
+    return b;
+  }));
+  $("nav [aria-pressed=true]").scrollIntoView({ block: "nearest", inline: "nearest" });
+  const now = day(), week = day(7), here = open.filter((t) => !course || place(t) === course), late = here.filter((t) => t.due && t.due < now), rest = here.filter((t) => !late.includes(t));
+  const done = mine.filter((t) => t.done >= day(-30) && (!course || place(t) === course)).sort((a, b) => b.done.localeCompare(a.done));
+  $("#sum").textContent = `${here.length} open${late.length ? `, ${late.length} late` : ""}`;
+  const parts = course
+    ? [...group("Late", late, true), ...group("Next 7 days", rest.filter((t) => t.due && t.due <= week)), ...group("Later", rest.filter((t) => t.due > week)), ...group("No date", rest.filter((t) => !t.due))]
+    : all.flatMap((c) => group(c, here.filter((t) => place(t) === c)));
+  if (!parts.length) parts.push(el("p", { className: "empty", textContent: "Nothing to do here. Press Add for a new task." }));
+  if (done.length) parts.push(el("details", {}, el("summary", { textContent: `Done in the last 30 days (${done.length})` }), el("ul", {}, ...done.map(row))));
+  $("main").replaceChildren(...parts);
+}
+async function load() {
+  read = Date.now();
+  try {
+    const r = await fetch("tasks.json", { cache: "no-cache" });
+    if (!r.ok) throw Error(r.status);
+    board = await r.json();
+  } catch {
+    if (!board) $("main").replaceChildren(el("p", { className: "empty", textContent: "The tasks could not be loaded. Check your connection and open the page again." }));
+    return;
+  }
+  document.title = $("h1").textContent = board.title;
+  const names = [...new Set([...board.people, ...board.tasks.map((t) => t.who).filter(Boolean)])];
+  if (!names.includes(who)) who = "";
+  const options = (first, list) => [new Option(first, ""), ...list.map((n) => new Option(n))];
+  $("#who").replaceChildren(...options("Everyone", names));
+  $("#who").value = who;
+  $("form").who.replaceChildren(...options("Nobody yet", board.people));
+  $("form").course.replaceChildren(...board.courses.map((c) => new Option(c)));
+  $("#repos").replaceChildren(...[...new Set(board.tasks.map((t) => t.repo).filter(Boolean))].map((r) => new Option(r)));
+  $("#add").disabled = false;
+  draw();
+}
+$("#who").onchange = (e) => { who = e.target.value; keep("study-board-who", who); draw(); };
+$("#add").onclick = () => { const f = $("form"); f.reset(); if (board.courses.includes(course)) f.course.value = course; f.who.value = board.people.includes(who) ? who : ""; $("dialog").showModal(); };
+$("#cancel").onclick = () => $("dialog").close();
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  const f = e.target, body = [["Course", f.course], ["Who", f.who], ["Due", f.due], ["Repo", f.repo]].filter(([, x]) => x.value.trim()).map(([n, x]) => `${n}: ${x.value.trim()}`).join("\n");
+  window.open(`https://github.com/${board.repo}/issues/new?${new URLSearchParams({ title: f.elements.title.value.trim(), body })}`, "_blank", "noopener");
+  $("dialog").close();
+};
+// Coming back from GitHub: read the tasks again, once a minute at most.
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - read > 60000 && !$("dialog").open) load(); });
+load();
+</script>
+</body>
+</html>
